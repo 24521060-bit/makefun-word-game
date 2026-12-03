@@ -1,7 +1,7 @@
-// WORDLOOM dictionary: 5646 common English words (3-8 letters).
-// Source: first20hours/google-10000-english (MIT), frequency-ordered, filtered to a-z, 3-8 letters,
-// then cleaned: abbreviations, proper names, brands and words without vowels removed (see WORK_LOG).
-// A generic word list, not game content: the game checks player words against it.
+// WORDLOOM dictionary: 5639 common English words (3-8 letters).
+// Source: first20hours/google-10000-english (MIT), frequency-ordered, filtered to a-z, 3-8 letters.
+// Note: the filter kept some proper names, brands and abbreviations from the source list;
+// the list is only used to check player words, never shown as game content.
 export const WORDS = new Set([
   "aaron","ability","able","abortion","about","above","abroad","absence","absent","absolute",
   "abstract","abuse","academic","academy","accept","accepted","access","accessed","accident","account",

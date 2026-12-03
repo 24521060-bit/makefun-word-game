@@ -212,10 +212,15 @@ export function submitWord(state) {
   clearUsedTiles(state);
   clearSelection(state);
   soundValid();
-  const parts = [`${word.toUpperCase()} +${points}`];
-  if (usedGold) parts.push('gold x2');
-  if (quick) parts.push('quick +25');
-  if (state.chain >= 3) parts.push(`chain x${state.chain}`);
+  // Show every component so the total adds up: base + chain + quick,
+  // doubled when a gold tile was used. (Gold doubles the whole sum.)
+  const base = word.length * word.length * 10;
+  const chainBonus = (state.chain - 1) * 15;
+  const quickBonus = quick ? 25 : 0;
+  const parts = [`${word.toUpperCase()} +${points}`, `base ${base}`];
+  if (chainBonus > 0) parts.push(`chain +${chainBonus}`);
+  if (quickBonus > 0) parts.push(`quick +${quickBonus}`);
+  if (usedGold) parts.push('gold ×2');
   state.message = parts.join(' · ');
   state.messageKind = 'good';
   refreshAnchorState(state);

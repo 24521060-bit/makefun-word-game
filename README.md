@@ -19,6 +19,13 @@ node serve.ts
 # then open http://localhost:8080
 ```
 
+## Word list
+
+The in-game dictionary (`game/words.js`, 5,639 words, 3–8 letters) is derived from
+[first20hours/google-10000-english](https://github.com/first20hours/google-10000-english)
+(MIT), filtered to a–z words of 3–8 letters. The list is only used to check player
+words; some proper names, brands and abbreviations from the source list remain in it.
+
 Play with mouse (click or drag tiles, then Submit) or keyboard (type letters,
 Enter submits, Backspace un-picks, Esc clears). Screenshots: `shots.json` lists
 the four states (`?shot=start|play|end&seed=N`) used for the entry pictures.

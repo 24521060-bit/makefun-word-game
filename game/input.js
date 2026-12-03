@@ -10,6 +10,11 @@ import { render } from './render.js';
 function tryPick(state, r, c) {
   const result = pickTile(state, r, c);
   if (result.ok) {
+    // A good pick retires any stale warning (e.g. the no-fit keyboard note).
+    if (state.messageKind === 'bad') {
+      state.message = '';
+      state.messageKind = '';
+    }
     soundSelect(state.selection.length);
   } else if (result.reason === 'anchor') {
     state.message = `Next word must start with ${state.anchor.toUpperCase()} — pick that letter first.`;
@@ -18,9 +23,10 @@ function tryPick(state, r, c) {
   render(state);
 }
 
-/** Type a letter: find an unused tile with it next to the last pick.
- * Only tiles that keep the typed word a real word-prefix are offered,
- * so typing can never walk into a dead end the dictionary cannot finish. */
+/** Type a letter: pick the first unused tile with it next to the last pick
+ * that keeps the typed word a real word-prefix. When no tile fits, say so
+ * instead of staying silent. (The prefix check guards the spelling, not
+ * the board: a typed path can still run out of adjacent tiles.) */
 function typeLetter(state, letter) {
   if (state.phase !== 'playing') return;
   const last = state.selection[state.selection.length - 1];
@@ -37,8 +43,13 @@ function typeLetter(state, letter) {
       candidates.push([r, c]);
     }
   }
-  if (candidates.length === 0) return;
-  // Prefer a tile touching the last pick; otherwise the first match.
+  if (candidates.length === 0) {
+    state.message = `No '${letter.toUpperCase()}' fits here — Backspace to retry, or click a tile.`;
+    state.messageKind = 'bad';
+    render(state);
+    return;
+  }
+  // All candidates already touch the last pick; take the first in scan order.
   const [r, c] = candidates[0];
   tryPick(state, r, c);
 }

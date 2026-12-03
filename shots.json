@@ -1,15 +1,15 @@
 [
   {
-    "name": "1-start.jpg",
+    "name": "1-chain.jpg",
+    "query": "?shot=play&seed=7"
+  },
+  {
+    "name": "2-start.jpg",
     "query": "?shot=start&seed=1"
   },
   {
-    "name": "2-play.jpg",
+    "name": "3-play.jpg",
     "query": "?shot=play&seed=1"
-  },
-  {
-    "name": "3-chain.jpg",
-    "query": "?shot=play&seed=7"
   },
   {
     "name": "4-end.jpg",
