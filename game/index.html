@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WORDLOOM — Weave words. Chain the last letter.</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <h1>WORDLOOM</h1>
+      <p class="tagline">Weave words. Chain the last letter.</p>
+    </div>
+    <button id="sound-btn" type="button">🔊 Sound on</button>
+  </header>
+
+  <section id="screen-start" class="screen">
+    <div class="howto">
+      <h2>How to play</h2>
+      <p class="twist">✨ <strong>The twist:</strong> every word&rsquo;s <strong>last letter</strong>
+        starts the <strong>next word</strong>. CAT &rarr; TIGER &rarr; RAIN &rarr; NEST&hellip;
+        Chain words to grow your bonus!</p>
+      <ol class="rules">
+        <li>Click or drag <strong>adjacent letters</strong> (or just type) to spell a word of <strong>3+ letters</strong>.</li>
+        <li>Your word must be in the word list <strong>and start with the anchor letter</strong> shown above the board.</li>
+        <li>Longer words score more: <strong>length&sup2; &times; 10</strong>. Gold tiles (<strong>&times;2</strong>) double a word&rsquo;s points.</li>
+        <li>Quick words (under 10 seconds apart) earn <strong>+25</strong>. Chaining grows the bonus: +15 per chain step.</li>
+        <li>Rare anchors (<strong>Q, X, Z</strong>) are <strong>FREE</strong> — any word goes. Stuck? Shuffle the board (3 per round).</li>
+        <li>You have <strong>90 seconds</strong>. Find as many chained words as you can!</li>
+      </ol>
+      <p class="controls"><strong>Controls</strong> — Mouse: click or drag tiles, then Submit.
+        Keyboard: type letters, <kbd>Enter</kbd> submits, <kbd>Backspace</kbd> un-picks,
+        <kbd>Esc</kbd> clears.</p>
+      <button id="start-btn" type="button" class="big-btn">▶ Start — 90 seconds</button>
+      <p class="hint">Press Enter to start</p>
+    </div>
+  </section>
+
+  <section id="screen-play" class="screen hidden">
+    <div class="hud">
+      <div class="stat"><span class="stat-label">Score</span><span id="score-value" class="stat-value">0</span></div>
+      <div class="stat"><span class="stat-label">Chain</span><span id="chain-value" class="stat-value">x0</span></div>
+      <div class="stat anchor-stat"><span class="stat-label">Anchor</span><span id="anchor-value" class="stat-value">&mdash;</span></div>
+      <div class="timer"><span id="time-value" class="time-value">90s</span>
+        <div class="time-track"><div id="time-bar"></div></div>
+      </div>
+    </div>
+    <p id="anchor-note" class="anchor-note"></p>
+    <p id="message" class="message"></p>
+    <p id="current-word" class="current-word empty">&hellip;</p>
+    <div id="board" class="board" role="grid" aria-label="Letter board"></div>
+    <div class="controls">
+      <button id="submit-btn" type="button">✓ Submit (Enter)</button>
+      <button id="clear-btn" type="button">✕ Clear (Esc)</button>
+      <button id="shuffle-btn" type="button">⟳ Shuffle (<span id="shuffle-count">3</span> left)</button>
+    </div>
+    <div class="log-panel">
+      <h3>Words found</h3>
+      <ul id="word-log"></ul>
+    </div>
+  </section>
+
+  <section id="screen-end" class="screen hidden">
+    <h2>Time&rsquo;s up!</h2>
+    <p class="final-score-line">Your score: <span id="final-score">0</span></p>
+    <p class="final-sub">Words found: <span id="final-words">0</span> &middot; Best word: <span id="final-best">&mdash;</span></p>
+    <ul id="final-list" class="final-list"></ul>
+    <button id="again-btn" type="button" class="big-btn">↻ Play again</button>
+    <p class="hint">Press Enter to play again</p>
+  </section>
+
+  <footer>
+    <p>WORDLOOM — an original word game. No network, no accounts, just letters.</p>
+  </footer>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

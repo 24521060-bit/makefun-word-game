@@ -1,0 +1,229 @@
+/* WORDLOOM — warm paper look, big readable letters, no web fonts. */
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #f4ead5;
+  color: #22223b;
+  font-family: system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+#app { max-width: 620px; margin: 0 auto; padding: 10px 16px 12px; }
+
+.hidden { display: none !important; }
+
+/* ---- header ---- */
+.topbar {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 3px solid #22223b;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: 4px;
+  color: #bc4b1f;
+}
+
+.tagline { margin: 4px 0 0; font-size: 15px; font-style: italic; color: #4a4a6a; }
+
+#sound-btn {
+  border: 2px solid #22223b;
+  background: #fff;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* ---- start screen ---- */
+.howto {
+  background: #fffdf6;
+  border: 2px solid #22223b;
+  border-radius: 14px;
+  padding: 18px 20px;
+}
+
+.howto h2 { margin: 0 0 10px; font-size: 26px; }
+
+.twist {
+  background: #fff3d6;
+  border-left: 6px solid #e07a3f;
+  padding: 10px 12px;
+  font-size: 18px;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+
+.rules { margin: 0 0 12px; padding-left: 22px; font-size: 16px; line-height: 1.55; }
+.rules li { margin-bottom: 6px; }
+
+.controls { font-size: 15px; line-height: 1.5; margin: 0 0 16px; }
+/* The start screen's <p class="controls"> must stay a normal paragraph:
+   the later .controls rule is the play-screen button row (display:flex). */
+.howto .controls { display: block; }
+.howto .controls kbd { display: inline-block; }
+.controls kbd {
+  background: #eee;
+  border: 1px solid #999;
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 5px;
+  font-family: inherit;
+}
+
+.big-btn {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: #2a9d8f;
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+  padding: 14px;
+  cursor: pointer;
+}
+.big-btn:hover { background: #238377; }
+
+.hint { text-align: center; color: #6a6a86; font-size: 14px; margin: 10px 0 0; }
+
+/* ---- HUD ---- */
+.hud { display: flex; gap: 10px; align-items: stretch; margin-bottom: 4px; }
+
+.stat {
+  background: #fffdf6;
+  border: 2px solid #22223b;
+  border-radius: 10px;
+  padding: 4px 12px;
+  min-width: 78px;
+  text-align: center;
+}
+.stat-label { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: #6a6a86; }
+.stat-value { display: block; font-size: 22px; font-weight: 800; line-height: 1.1; }
+.anchor-stat .stat-value { color: #bc4b1f; }
+
+.timer { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+.time-value { font-size: 20px; font-weight: 800; }
+.time-track { height: 12px; background: #e5dcc3; border-radius: 6px; overflow: hidden; border: 1px solid #c9bd9c; }
+#time-bar { height: 100%; width: 100%; background: #2a9d8f; transition: width 0.1s linear; }
+#time-bar.low { background: #d64545; }
+
+.anchor-note { font-size: 16px; font-weight: 700; margin: 2px 0; color: #bc4b1f; }
+.message { min-height: 20px; font-size: 16px; margin: 2px 0 4px; color: #4a4a6a; }
+.message.good { color: #1e7d4f; font-weight: 700; }
+.message.bad { color: #b3261e; font-weight: 700; }
+
+.current-word {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  text-align: center;
+  margin: 2px 0 6px;
+  min-height: 36px;
+}
+.current-word.empty { color: #b9b09a; }
+
+/* ---- board ---- */
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  max-width: 360px;
+  margin: 0 auto 8px;
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 1;
+  border: 2px solid #22223b;
+  border-radius: 12px;
+  background: #fffdf6;
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.08s ease, background 0.08s ease;
+}
+.tile:hover { transform: scale(1.04); }
+.tile-letter { font-size: 32px; font-weight: 800; color: #1d3557; }
+.tile.gold { background: #ffd166; border-color: #7a5b00; }
+.tile.gold .tile-letter { color: #5c4300; }
+.tile-gold {
+  position: absolute;
+  top: 2px;
+  right: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #7a5b00;
+}
+.tile.near { outline: 3px dashed #2a9d8f; outline-offset: -3px; }
+.tile.selected { background: #2a9d8f; border-color: #1d6f65; }
+.tile.selected .tile-letter { color: #fff; }
+.tile.selected.gold { background: #e09f3e; }
+.tile-order {
+  position: absolute;
+  top: 2px;
+  left: 6px;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: #22223b;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+  text-align: center;
+}
+
+/* ---- controls + log ---- */
+.controls { display: flex; gap: 8px; margin-bottom: 8px; }
+.controls button {
+  flex: 1;
+  border: 2px solid #22223b;
+  border-radius: 10px;
+  background: #fffdf6;
+  font-size: 15px;
+  font-weight: 700;
+  padding: 8px 6px;
+  cursor: pointer;
+}
+.controls button:disabled { opacity: 0.4; cursor: default; }
+#submit-btn { background: #2a9d8f; color: #fff; border-color: #1d6f65; }
+#submit-btn:disabled { background: #9db8b4; }
+
+.log-panel {
+  background: #fffdf6;
+  border: 2px solid #22223b;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+.log-panel h3 { margin: 0 0 4px; font-size: 15px; }
+#word-log, .final-list { list-style: none; margin: 0; padding: 0; }
+#word-log { max-height: 66px; overflow-y: auto; }
+#word-log li, .final-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 15px;
+  padding: 2px 0;
+  border-bottom: 1px dashed #ddd3b8;
+}
+#word-log li:last-child, .final-list li:last-child { border-bottom: none; }
+.log-word { font-weight: 800; letter-spacing: 2px; }
+.log-points { font-weight: 800; color: #1e7d4f; }
+.log-empty { color: #6a6a86; }
+
+/* ---- end screen ---- */
+#screen-end { text-align: center; }
+#screen-end h2 { font-size: 34px; margin: 8px 0; }
+.final-score-line { font-size: 26px; font-weight: 800; margin: 6px 0; }
+.final-score-line span { color: #bc4b1f; font-size: 40px; }
+.final-sub { font-size: 17px; margin: 4px 0 14px; }
+.final-list { text-align: left; max-width: 420px; margin: 0 auto 16px; }
+
+footer { text-align: center; color: #6a6a86; font-size: 13px; margin-top: 10px; }
