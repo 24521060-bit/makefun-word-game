@@ -84,6 +84,51 @@ export function isWordPrefix(str) {
 }
 
 /**
+ * Find a path spelling exactly `word` (depth-first search with
+ * backtracking). The path is adjacent (8 directions), never reuses a tile,
+ * and its first letter obeys the anchor rule (unless freePick or the anchor
+ * is rare). Returns the path [[r, c], ...] or null. Used by keyboard
+ * typing so an earlier greedy pick can move when the typed word needs a
+ * different tile for its next letter.
+ */
+export function findPathForWord(board, word, anchor, freePick) {
+  if (word.length === 0) return null;
+  if (anchor !== null && !freePick && !FREE_ANCHORS.has(anchor) && word[0] !== anchor) return null;
+  const visited = Array.from({ length: GRID }, () => Array(GRID).fill(false));
+
+  function dfs(r, c, i, path) {
+    if (i === word.length - 1) return [...path];
+    for (let dr = -1; dr <= 1; dr++) {
+      for (let dc = -1; dc <= 1; dc++) {
+        if (dr === 0 && dc === 0) continue;
+        const nr = r + dr;
+        const nc = c + dc;
+        if (nr < 0 || nr >= GRID || nc < 0 || nc >= GRID || visited[nr][nc]) continue;
+        if (board[nr][nc].letter !== word[i + 1]) continue;
+        visited[nr][nc] = true;
+        path.push([nr, nc]);
+        const found = dfs(nr, nc, i + 1, path);
+        if (found) return found;
+        path.pop();
+        visited[nr][nc] = false;
+      }
+    }
+    return null;
+  }
+
+  for (let r = 0; r < GRID; r++) {
+    for (let c = 0; c < GRID; c++) {
+      if (board[r][c].letter !== word[0]) continue;
+      visited[r][c] = true;
+      const found = dfs(r, c, 0, [[r, c]]);
+      visited[r][c] = false;
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+/**
  * Find a valid word on the board (depth-first over adjacent tiles).
  * anchor: required first letter, or null for any start. Returns
  * { word, path } for the longest word found, or null.
@@ -283,6 +328,10 @@ export function reshuffleBoard(state) {
 /** Start a round: fresh board, zero score, clock running. */
 export function startRound(state) {
   state.phase = 'playing';
+  // Screenshot mode freezes the clock (timerFrozen = true); a new round
+  // must always unfreeze it, or Play again after ?shot=end leaves the
+  // clock standing still.
+  state.timerFrozen = false;
   state.board = createBoard(state.rng);
   state.selection = [];
   state.anchor = null;

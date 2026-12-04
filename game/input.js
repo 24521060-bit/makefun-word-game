@@ -2,7 +2,7 @@
 // Click (or drag across) adjacent tiles to spell; type letters to pick
 // them; Enter submits, Backspace un-picks, Esc clears the selection.
 
-import { clearSelection, currentWord, isWordPrefix, pickTile, submitWord, unpickLastTile } from './game.js';
+import { clearSelection, currentWord, findPathForWord, FREE_ANCHORS, isWordPrefix, pickTile, submitWord, unpickLastTile } from './game.js';
 import { soundSelect } from './audio.js';
 import { render } from './render.js';
 
@@ -23,35 +23,67 @@ function tryPick(state, r, c) {
   render(state);
 }
 
-/** Type a letter: pick the first unused tile with it next to the last pick
- * that keeps the typed word a real word-prefix. When no tile fits, say so
- * instead of staying silent. (The prefix check guards the spelling, not
- * the board: a typed path can still run out of adjacent tiles.) */
+/** Type a letter: extend the current selection when an adjacent tile fits;
+ *  when the current path runs out, re-solve the whole typed word with
+ *  depth-first backtracking, so an earlier greedy pick can move to a tile
+ *  that keeps the word alive. When no tile fits, say so instead of
+ *  staying silent. (The prefix check guards the spelling, not the board:
+ *  a typed path can still run out of adjacent tiles.) */
 function typeLetter(state, letter) {
   if (state.phase !== 'playing') return;
-  const last = state.selection[state.selection.length - 1];
-  const typedSoFar = currentWord(state);
-  const candidates = [];
-  for (let r = 0; r < state.board.length; r++) {
-    for (let c = 0; c < state.board[r].length; c++) {
-      if (state.board[r][c].letter !== letter) continue;
-      if (state.selection.some(([sr, sc]) => sr === r && sc === c)) continue;
-      const adjacent =
-        !last || (Math.abs(r - last[0]) <= 1 && Math.abs(c - last[1]) <= 1);
-      if (!adjacent) continue;
-      if (!isWordPrefix(typedSoFar + letter)) continue;
-      candidates.push([r, c]);
-    }
+  const typed = currentWord(state) + letter;
+  // The first letter must respect the anchor, same as a mouse pick.
+  if (
+    state.selection.length === 0 &&
+    state.anchor !== null &&
+    !state.freePick &&
+    !FREE_ANCHORS.has(state.anchor) &&
+    letter !== state.anchor
+  ) {
+    state.message = `Next word must start with ${state.anchor.toUpperCase()} — pick that letter first.`;
+    state.messageKind = 'bad';
+    render(state);
+    return;
   }
-  if (candidates.length === 0) {
+  if (!isWordPrefix(typed)) {
     state.message = `No '${letter.toUpperCase()}' fits here — Backspace to retry, or click a tile.`;
     state.messageKind = 'bad';
     render(state);
     return;
   }
-  // All candidates already touch the last pick; take the first in scan order.
-  const [r, c] = candidates[0];
-  tryPick(state, r, c);
+  const last = state.selection[state.selection.length - 1];
+  const adjacent = [];
+  for (let r = 0; r < state.board.length; r++) {
+    for (let c = 0; c < state.board[r].length; c++) {
+      if (state.board[r][c].letter !== letter) continue;
+      if (state.selection.some(([sr, sc]) => sr === r && sc === c)) continue;
+      if (last && (Math.abs(r - last[0]) > 1 || Math.abs(c - last[1]) > 1)) continue;
+      adjacent.push([r, c]);
+    }
+  }
+  if (adjacent.length > 0) {
+    // All adjacent tiles already touch the last pick; take the first in scan order.
+    const [r, c] = adjacent[0];
+    tryPick(state, r, c);
+    return;
+  }
+  // Dead end on the current path: re-solve the whole typed word so an
+  // earlier pick can move (e.g. CAT where only the second C leads to A, T).
+  const path = findPathForWord(state.board, typed, state.anchor, state.freePick);
+  if (!path) {
+    state.message = `No '${letter.toUpperCase()}' fits here — Backspace to retry, or click a tile.`;
+    state.messageKind = 'bad';
+    render(state);
+    return;
+  }
+  state.selection = path;
+  // A good pick retires any stale warning (e.g. the no-fit keyboard note).
+  if (state.messageKind === 'bad') {
+    state.message = '';
+    state.messageKind = '';
+  }
+  soundSelect(state.selection.length);
+  render(state);
 }
 
 /** Submit the current word (Enter or the Submit button). */
