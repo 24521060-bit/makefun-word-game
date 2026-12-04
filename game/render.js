@@ -107,10 +107,44 @@ function renderWordLine(state) {
   message.className = `message ${state.messageKind}`;
 }
 
+/** Draw the chain line (PA1): an SVG polyline through the picked tiles in
+ *  pick order, so the twist reads on a still screenshot. Tile offsets are
+ *  relative to the positioned .board-wrap, which is the SVG's own frame.
+ *  A pale halo sits under the line so it reads on cream, teal and gold. */
+function renderChainLine(state) {
+  const svg = el('chain-line');
+  const halo = el('chain-line-halo');
+  const main = el('chain-line-main');
+  const boardEl = el('board');
+  if (!svg || !halo || !main || !boardEl) return;
+  svg.setAttribute('viewBox', `0 0 ${boardEl.clientWidth} ${boardEl.clientHeight}`);
+  if (state.selection.length < 2) {
+    halo.setAttribute('points', '');
+    main.setAttribute('points', '');
+    return;
+  }
+  const pts = [];
+  for (const [r, c] of state.selection) {
+    const tile = boardEl.querySelector(`.tile[data-r="${r}"][data-c="${c}"]`);
+    if (!tile) {
+      halo.setAttribute('points', '');
+      main.setAttribute('points', '');
+      return;
+    }
+    pts.push(`${tile.offsetLeft + tile.offsetWidth / 2},${tile.offsetTop + tile.offsetHeight / 2}`);
+  }
+  const points = pts.join(' ');
+  halo.setAttribute('points', points);
+  main.setAttribute('points', points);
+}
+
 function renderLog(state) {
   const log = el('word-log');
   log.innerHTML = '';
-  const recent = state.wordsFound.slice(-6).reverse();
+  // Chain order (oldest first), not newest first: the log must read as the
+  // chain was played, so a screenshot proves the twist. The list is kept
+  // scrolled to the bottom so the latest word stays visible.
+  const recent = state.wordsFound.slice(-6);
   if (recent.length === 0) {
     const li = document.createElement('li');
     li.className = 'log-empty';
@@ -130,6 +164,7 @@ function renderLog(state) {
     li.appendChild(points);
     log.appendChild(li);
   }
+  log.scrollTop = log.scrollHeight;
 }
 
 function renderEnd(state) {
@@ -140,7 +175,9 @@ function renderEnd(state) {
     : '—';
   const list = el('final-list');
   list.innerHTML = '';
-  const sorted = [...state.wordsFound].sort((a, b) => b.points - a.points);
+  // Chain order, not points order: the list must read as the chain was
+  // played. The best word is already highlighted above as "Best word".
+  const sorted = [...state.wordsFound];
   for (const entry of sorted) {
     const li = document.createElement('li');
     const word = document.createElement('span');
@@ -163,6 +200,7 @@ export function render(state) {
   if (state.phase === 'playing') {
     renderBoard(state);
     renderSelection(state);
+    renderChainLine(state);
     renderHud(state);
     renderWordLine(state);
     renderLog(state);

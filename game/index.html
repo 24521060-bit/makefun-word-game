@@ -51,7 +51,13 @@
     <p id="anchor-note" class="anchor-note"></p>
     <p id="message" class="message"></p>
     <p id="current-word" class="current-word empty">&hellip;</p>
-    <div id="board" class="board" role="grid" aria-label="Letter board"></div>
+    <div class="board-wrap">
+      <div id="board" class="board" role="grid" aria-label="Letter board"></div>
+      <svg id="chain-line" aria-hidden="true" focusable="false">
+        <polyline id="chain-line-halo" fill="none" stroke="#fffdf6" stroke-width="10" stroke-linejoin="round" stroke-linecap="round" points="" />
+        <polyline id="chain-line-main" fill="none" stroke="#a63d15" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" points="" />
+      </svg>
+    </div>
     <div class="controls">
       <button id="submit-btn" type="button">✓ Submit (Enter)</button>
       <button id="clear-btn" type="button">✕ Clear (Esc)</button>

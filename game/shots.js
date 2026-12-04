@@ -4,24 +4,35 @@
 // Usage: index.html?shot=start | ?shot=play&seed=1 | ?shot=end&seed=1
 // (the same ?shot= pattern the kit's starter uses in shots.json).
 // The clock is frozen in shot mode, so the picture never changes.
+// Staging rule (v4, PA2): the played words must form ONE clean chain —
+// every word after the first starts with the previous word's last letter.
+// The solver never free-picks here: when the anchor has no word, staging
+// stops, so the log on screen always reads as a real chain.
 
 import { endRound, findWordOnBoard, pickTile, startRound, submitWord } from './game.js';
 import { render } from './render.js';
 
-/** Play one word the solver finds, through the real pick/submit path. */
+/** Play one word the solver finds that follows the anchor (strict chain).
+ *  Returns false when no anchored word exists — staging stops instead of
+ *  free-picking, so the log never shows a word that breaks the chain. */
 function autoPlayWord(state) {
-  const anchor = state.freePick || state.anchor === null ? null : state.anchor;
-  // Fall back to any word: the anchor may have no word on this board
-  // (free-pick state) or be a rare anchor with no word starting with it.
-  const found = findWordOnBoard(state.board, anchor) ?? findWordOnBoard(state.board, null);
+  if (state.freePick) return false;
+  const anchor = state.anchor; // null before the first word: any word goes
+  const found = anchor === null
+    ? findWordOnBoard(state.board, null)
+    : findWordOnBoard(state.board, anchor);
   if (!found) return false;
+  // The solver treats rare anchors (q/x/z) as free, so it may return a
+  // word that does not start with the anchor: stop instead of breaking
+  // the chain on screen.
+  if (anchor !== null && found.word[0] !== anchor) return false;
   for (const [r, c] of found.path) {
     if (!pickTile(state, r, c).ok) return false;
   }
   return submitWord(state).ok;
 }
 
-/** Play up to `count` words in a row (stops when the board runs dry). */
+/** Play up to `count` words in a row (stops when the chain runs dry). */
 function autoPlayWords(state, count) {
   let played = 0;
   for (let i = 0; i < count; i++) {
@@ -31,14 +42,18 @@ function autoPlayWords(state, count) {
   return played;
 }
 
-/** Leave one more word picked (not submitted) so the shot shows a word in progress. */
+/** Leave one more word picked (not submitted) so the shot shows a word in
+ *  progress. Strict: the picked word must start with the anchor, and the
+ *  feedback message from the last submitted word is kept — it carries the
+ *  full score breakdown (base/chain/quick/gold). The generic hint used to
+ *  overwrite that breakdown here (v3); it no longer does. */
 function leaveWordPicked(state) {
-  const anchor = state.freePick || state.anchor === null ? null : state.anchor;
-  const found = findWordOnBoard(state.board, anchor) ?? findWordOnBoard(state.board, null);
-  if (!found) return false;
+  if (state.freePick) return false;
+  const anchor = state.anchor;
+  if (anchor === null) return false;
+  const found = findWordOnBoard(state.board, anchor);
+  if (!found || found.word[0] !== anchor) return false;
   for (const [r, c] of found.path) pickTile(state, r, c);
-  state.message = 'Keep chaining — every word starts with the last letter!';
-  state.messageKind = '';
   return true;
 }
 
